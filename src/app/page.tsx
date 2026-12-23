@@ -55,13 +55,11 @@ const SOCIALS = [
 const SECTIONS: {
   key: SectionKey;
   label: string;
-  featured?: boolean;
   content: React.ReactNode;
 }[] = [
   {
     key: "work",
     label: "work",
-    featured: true,
     content:
       VENTURES.length > 0 ? (
         <ul className="space-y-2.5">
@@ -202,10 +200,10 @@ export default function Home() {
 
         {/* Minimalist Index */}
         <nav aria-label="Personal index" className="space-y-4">
-          {SECTIONS.map(({ key, label, featured, content }) => {
+          {SECTIONS.map(({ key, label, content }) => {
             const isOpen = openSection === key;
             return (
-              <div key={key} className={featured ? "mb-6" : undefined}>
+              <div key={key}>
                 <button
                   type="button"
                   onClick={() => toggle(key)}
@@ -214,7 +212,7 @@ export default function Home() {
                 >
                   <span
                     className={`block text-[15px] tracking-[-0.01em] transition-colors duration-200 ${
-                      featured || isOpen
+                      isOpen
                         ? "text-[#F5F5F4]"
                         : "text-[#787874] group-hover:text-[#F5F5F4]"
                     }`}
