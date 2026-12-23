@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   reactStrictMode: true,
+  devIndicators: false,
+  agentRules: false,
 };
 
 export default nextConfig;

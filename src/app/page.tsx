@@ -1,208 +1,260 @@
-import Image from "next/image";
-import Link from "next/link";
+"use client";
 
-interface BookItemProps {
-  title: string;
-  author?: string;
-  status: string;
+import { useState } from "react";
+
+type SectionKey = "about" | "thoughts" | "reading";
+
+interface Venture {
+  name: string;
+  tag?: string;
+  href: string;
 }
 
-function BookItem({ title, author, status }: BookItemProps) {
-  return (
-    <div className="flex items-start justify-between gap-4">
-      <div className="flex flex-col">
-        <span className="text-[15.5px] font-normal leading-[26px] text-[#DEDEDB]">
-          {title}
-        </span>
-        {author && (
-          <span className="text-[13.5px] font-normal leading-[20px] text-[#71716D] mt-[2px]">
-            {author}
-          </span>
-        )}
+interface Thought {
+  title: string;
+  date?: string;
+  href: string;
+}
+
+interface Book {
+  title: string;
+  author?: string;
+}
+
+/**
+ * Add your startup(s) here when ready.
+ * Example:
+ * { name: "acme", tag: "founder", href: "https://acme.com" }
+ */
+const VENTURES: Venture[] = [];
+
+/**
+ * Add links to your X articles or tweets here.
+ * Example:
+ * { title: "on leverage and asymmetric bets", date: "dec 2026", href: "https://x.com/ayushkumarrrrr/status/..." }
+ */
+const THOUGHTS: Thought[] = [];
+
+const BOOKS: Book[] = [
+  { title: "the count of monte cristo", author: "alexandre dumas" },
+  { title: "the bhagavad gita" },
+  { title: "influence", author: "robert cialdini" },
+  { title: "superintelligence", author: "nick bostrom" },
+  { title: "a thousand splendid suns", author: "khaled hosseini" },
+];
+
+const SOCIALS = [
+  { label: "x", href: "https://x.com/ayushkumarrrrr", external: true },
+  {
+    label: "email",
+    href: "mailto:ayushkumarexclusive@gmail.com",
+    external: false,
+  },
+];
+
+const SECTIONS: {
+  key: SectionKey;
+  label: string;
+  content: React.ReactNode;
+}[] = [
+  {
+    key: "about",
+    label: "about",
+    content: (
+      <div className="space-y-2.5 text-[13.5px] leading-[1.7] text-[#8E8E8A]">
+        <p>
+          building and experimenting with ai. interested in capital markets and
+          technology.
+        </p>
+        <p>
+          studying finance at banaras hindu university. learning russian.
+        </p>
+        <p>
+          away from work: reading, swimming, and geoguessr.
+        </p>
       </div>
-      <span className="text-[12.5px] font-normal leading-[19px] text-[#636360] text-right shrink-0 pt-[3px]">
-        {status}
-      </span>
-    </div>
+    ),
+  },
+  {
+    key: "thoughts",
+    label: "thoughts",
+    content:
+      THOUGHTS.length > 0 ? (
+        <ul className="space-y-2.5">
+          {THOUGHTS.map((item) => (
+            <li key={item.href}>
+              <a
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group/link flex items-baseline justify-between gap-4 text-[13.5px] leading-snug text-[#D4D4CF] hover:text-white transition-colors duration-200"
+              >
+                <span>
+                  {item.title}
+                  <span className="inline-block ml-1.5 text-[#52524E] group-hover/link:text-[#A8A8A2] group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-all duration-200">
+                    ↗
+                  </span>
+                </span>
+                {item.date && (
+                  <span className="font-mono text-[11.5px] text-[#4E4E4A] shrink-0">
+                    {item.date}
+                  </span>
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-[13.5px] leading-[1.7] text-[#8E8E8A]">
+          still pondering. thoughts and observations coming soon.
+        </p>
+      ),
+  },
+  {
+    key: "reading",
+    label: "reading",
+    content: (
+      <ul className="space-y-2">
+        {BOOKS.map((book) => (
+          <li key={book.title} className="text-[13.5px] leading-snug">
+            <span className="text-[#C8C8C2]">{book.title}</span>
+            {book.author && (
+              <span className="font-mono text-[11.5px] text-[#52524E] ml-2">
+                — {book.author}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    ),
+  },
+];
+
+function UnderlineGlow({ active = false }: { active?: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`block h-px w-full mt-1.5 origin-left bg-gradient-to-r from-white/90 via-white/45 to-transparent shadow-[0_0_8px_rgba(255,255,255,0.45)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        active
+          ? "scale-x-100 opacity-45 group-hover:opacity-100"
+          : "scale-x-0 opacity-0 group-hover:scale-x-100 group-hover:opacity-100"
+      }`}
+    />
   );
 }
 
 export default function Home() {
+  const [openSection, setOpenSection] = useState<SectionKey | null>("about");
+
+  const toggle = (key: SectionKey) => {
+    setOpenSection((prev) => (prev === key ? null : key));
+  };
+
   return (
-    <div className="min-h-screen bg-[#0B0B0B] text-[#DEDEDB] selection:bg-[#222222] selection:text-[#EDEDEA]">
-      {/* Navigation Bar */}
-      <header className="sticky top-0 z-50 w-full bg-[#0B0B0B]/95 backdrop-blur-sm">
-        <div className="max-w-[728px] mx-auto px-6 h-16 flex items-center justify-between">
-          <Link
-            href="#"
-            className="text-[15px] font-medium leading-[21px] text-[#E8E8E5] tracking-normal hover:opacity-80 transition-opacity"
-          >
-            ayush kumar
-          </Link>
-          <nav className="flex items-center gap-[22px]">
-            <a
-              href="#about"
-              className="text-[13.5px] font-normal leading-[21px] text-[#7B7B77] hover:text-[#E8E8E5] transition-colors duration-200"
-            >
-              about
-            </a>
-            <a
-              href="#work"
-              className="text-[13.5px] font-normal leading-[21px] text-[#7B7B77] hover:text-[#E8E8E5] transition-colors duration-200"
-            >
-              work
-            </a>
-            <a
-              href="#thoughts"
-              className="text-[13.5px] font-normal leading-[21px] text-[#7B7B77] hover:text-[#E8E8E5] transition-colors duration-200"
-            >
-              thoughts
-            </a>
-            <a
-              href="#books"
-              className="text-[13.5px] font-normal leading-[21px] text-[#7B7B77] hover:text-[#E8E8E5] transition-colors duration-200"
-            >
-              books
-            </a>
-          </nav>
-        </div>
-      </header>
-
-      {/* Main Content Container */}
-      <main className="max-w-[728px] mx-auto px-6">
-        {/* Hero Section — Personal Emblem */}
-        <section className="pt-[96px] pb-[68px] flex flex-col items-center">
-          <div className="relative flex items-center justify-center select-none">
-            <Image
-              src="/images/ouroboros-hq.png"
-              alt="Ouroboros emblem"
-              width={496}
-              height={547}
-              unoptimized
-              priority
-              className="w-[108px] h-[119px] object-contain pointer-events-none drop-shadow-sm"
-              style={{ imageRendering: "-webkit-optimize-contrast" }}
-            />
-          </div>
-          <p className="mt-[20px] text-center font-serif-garamond italic font-normal text-[16.5px] leading-[25px] tracking-[0.08px] text-[#767672] max-w-[420px]">
-            symbolizes being independent in my own cycle.
+    <main className="min-h-screen w-full bg-black flex items-center justify-center px-6 py-16">
+      <div className="w-full max-w-[360px]">
+        {/* Identity */}
+        <header className="mb-11">
+          <h1 className="text-[17px] font-medium tracking-[-0.02em] text-[#F5F5F4] leading-snug">
+            ayush
+          </h1>
+          <p className="font-mono text-[12.5px] text-[#5A5A56] mt-1 tracking-[-0.01em]">
+            ai &amp; markets
           </p>
-        </section>
+        </header>
 
-        {/* About Section */}
-        <section id="about" className="pb-[64px] flex flex-col sm:flex-row scroll-mt-24">
-          <div className="w-full sm:w-[144px] shrink-0 mb-4 sm:mb-0">
-            <h2 className="text-[13px] font-normal leading-[21px] text-[#71716D] tracking-[0.01em]">
-              about
-            </h2>
-          </div>
-          <div className="flex-1 max-w-[536px] space-y-[28px]">
-            <p className="text-[15.5px] font-normal leading-[27px] text-[#DEDEDB]">
-              ai maximalist, constantly experimenting with the possibilities of
-              artificial intelligence. fascinated by financial markets, technology and
-              the forces shaping the future.
-            </p>
-            <p className="text-[15.5px] font-normal leading-[27px] text-[#DEDEDB]">
-              pursuing a finance major at banaras hindu university. a language
-              enthusiast, currently learning russian.
-            </p>
-            <p className="text-[15.5px] font-normal leading-[27px] text-[#DEDEDB]">
-              outside of work, i enjoy reading, swimming and playing geoguessr. drawn
-              to surfing, skiing and mountaineering.
-            </p>
-          </div>
-        </section>
-
-        {/* Work Section */}
-        <section
-          id="work"
-          className="border-t border-white/[0.04] py-[52px] flex flex-col sm:flex-row scroll-mt-24"
-        >
-          <div className="w-full sm:w-[144px] shrink-0 mb-4 sm:mb-0">
-            <h2 className="text-[13px] font-normal leading-[21px] text-[#71716D] tracking-[0.01em]">
+        {/* Work (t3.gg style featured slot, ready to link startups) */}
+        <section aria-label="Work" className="group mb-7">
+          <div className="mb-2.5">
+            <h2 className="text-[15px] tracking-[-0.01em] text-[#F5F5F4]">
               work
             </h2>
+            <UnderlineGlow />
           </div>
-          <div className="flex-1 max-w-[536px]">
-            <p className="text-[15.5px] font-normal leading-[27px] text-[#82827D]">
-              working on something. details coming soon.
+          {VENTURES.length > 0 ? (
+            <ul className="space-y-2.5">
+              {VENTURES.map((venture) => (
+                <li key={venture.href}>
+                  <a
+                    href={venture.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group/item flex items-baseline justify-between gap-4 text-[14px] tracking-[-0.01em] text-[#D4D4CF] hover:text-white transition-colors duration-200"
+                  >
+                    <span>
+                      {venture.name}
+                      <span className="inline-block ml-1.5 text-[#52524E] group-hover/item:text-[#A8A8A2] group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 transition-all duration-200">
+                        ↗
+                      </span>
+                    </span>
+                    {venture.tag && (
+                      <span className="font-mono text-[11.5px] text-[#52524E]">
+                        {venture.tag}
+                      </span>
+                    )}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-[13.5px] leading-[1.7] text-[#8E8E8A]">
+              project in stealth
             </p>
-          </div>
+          )}
         </section>
 
-        {/* Thoughts Section */}
-        <section
-          id="thoughts"
-          className="border-t border-white/[0.04] py-[52px] flex flex-col sm:flex-row scroll-mt-24"
-        >
-          <div className="w-full sm:w-[144px] shrink-0 mb-4 sm:mb-0">
-            <h2 className="text-[13px] font-normal leading-[21px] text-[#71716D] tracking-[0.01em]">
-              thoughts
-            </h2>
-          </div>
-          <div className="flex-1 max-w-[536px]">
-            <p className="text-[15.5px] font-normal leading-[27px] text-[#82827D]">
-              still pondering. thoughts and observations coming soon.
-            </p>
-          </div>
-        </section>
+        {/* Minimalist Index */}
+        <nav aria-label="Personal index" className="space-y-4">
+          {SECTIONS.map(({ key, label, content }) => {
+            const isOpen = openSection === key;
+            return (
+              <div key={key}>
+                <button
+                  type="button"
+                  onClick={() => toggle(key)}
+                  aria-expanded={isOpen}
+                  className="group w-full text-left py-0.5 cursor-pointer"
+                >
+                  <span
+                    className={`block text-[15px] tracking-[-0.01em] transition-colors duration-200 ${
+                      isOpen
+                        ? "text-[#F5F5F4]"
+                        : "text-[#787874] group-hover:text-[#F5F5F4]"
+                    }`}
+                  >
+                    {label}
+                  </span>
+                  <UnderlineGlow active={isOpen} />
+                </button>
+                <div
+                  className={`grid transition-all duration-300 ease-out ${
+                    isOpen
+                      ? "grid-rows-[1fr] opacity-100 mt-2.5 mb-2"
+                      : "grid-rows-[0fr] opacity-0 mt-0 mb-0"
+                  }`}
+                >
+                  <div className="overflow-hidden">{content}</div>
+                </div>
+              </div>
+            );
+          })}
+        </nav>
 
-        {/* Books Section */}
-        <section
-          id="books"
-          className="border-t border-white/[0.04] py-[52px] flex flex-col sm:flex-row scroll-mt-24"
-        >
-          <div className="w-full sm:w-[144px] shrink-0 mb-6 sm:mb-0">
-            <h2 className="text-[13px] font-normal leading-[21px] text-[#71716D] tracking-[0.01em]">
-              books
-            </h2>
-          </div>
-          <div className="flex-1 max-w-[536px] space-y-[22px]">
-            <BookItem
-              title="the count of monte cristo"
-              author="alexandre dumas"
-              status="currently reading"
-            />
-            <BookItem
-              title="the bhagavad gita"
-              status="currently reading"
-            />
-            <BookItem
-              title="influence: the psychology of persuasion"
-              author="robert cialdini"
-              status="currently reading"
-            />
-            <BookItem
-              title="superintelligence"
-              author="nick bostrom"
-              status="currently reading"
-            />
-          </div>
-        </section>
-
-        {/* Footer */}
-        <footer className="border-t border-white/[0.04] pt-[36px] pb-[60px] flex items-center justify-between">
-          <div className="flex items-center gap-[22px]">
+        {/* Hairline Divider & Socials */}
+        <footer className="border-t border-white/[0.08] mt-10 pt-5 flex items-center gap-5">
+          {SOCIALS.map((item) => (
             <a
-              href="https://x.com/ayushkumarrrrr"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[13px] font-normal leading-[20px] text-[#71716D] hover:text-[#E8E8E5] transition-colors duration-200"
+              key={item.label}
+              href={item.href}
+              target={item.external ? "_blank" : undefined}
+              rel={item.external ? "noopener noreferrer" : undefined}
+              className="font-mono text-[12.5px] text-[#5A5A56] hover:text-[#F5F5F4] transition-colors duration-200"
             >
-              x
+              {item.label}
             </a>
-            <a
-              href="mailto:ayushkumarexclusive@gmail.com"
-              className="text-[13px] font-normal leading-[20px] text-[#71716D] hover:text-[#E8E8E5] transition-colors duration-200"
-            >
-              email
-            </a>
-          </div>
-          <div className="text-[12px] font-normal leading-[19px] text-[#5F5F5C]">
-            © 2026 ayush kumar
-          </div>
+          ))}
         </footer>
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }
