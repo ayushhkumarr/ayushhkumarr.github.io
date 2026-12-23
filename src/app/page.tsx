@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-type SectionKey = "about" | "thoughts" | "reading";
+type SectionKey = "work" | "about" | "thoughts" | "reading";
 
 interface Venture {
   name: string;
@@ -55,8 +55,45 @@ const SOCIALS = [
 const SECTIONS: {
   key: SectionKey;
   label: string;
+  featured?: boolean;
   content: React.ReactNode;
 }[] = [
+  {
+    key: "work",
+    label: "work",
+    featured: true,
+    content:
+      VENTURES.length > 0 ? (
+        <ul className="space-y-2.5">
+          {VENTURES.map((venture) => (
+            <li key={venture.href}>
+              <a
+                href={venture.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group/item flex items-baseline justify-between gap-4 text-[14px] tracking-[-0.01em] text-[#D4D4CF] hover:text-white transition-colors duration-200"
+              >
+                <span>
+                  {venture.name}
+                  <span className="inline-block ml-1.5 text-[#52524E] group-hover/item:text-[#A8A8A2] group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 transition-all duration-200">
+                    ↗
+                  </span>
+                </span>
+                {venture.tag && (
+                  <span className="font-mono text-[11.5px] text-[#52524E]">
+                    {venture.tag}
+                  </span>
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-[13.5px] leading-[1.7] text-[#8E8E8A]">
+          project in stealth
+        </p>
+      ),
+  },
   {
     key: "about",
     label: "about",
@@ -144,7 +181,7 @@ function UnderlineGlow({ active = false }: { active?: boolean }) {
 }
 
 export default function Home() {
-  const [openSection, setOpenSection] = useState<SectionKey | null>("about");
+  const [openSection, setOpenSection] = useState<SectionKey | null>(null);
 
   const toggle = (key: SectionKey) => {
     setOpenSection((prev) => (prev === key ? null : key));
@@ -163,52 +200,12 @@ export default function Home() {
           </p>
         </header>
 
-        {/* Work (t3.gg style featured slot, ready to link startups) */}
-        <section aria-label="Work" className="group mb-7">
-          <div className="mb-2.5">
-            <h2 className="text-[15px] tracking-[-0.01em] text-[#F5F5F4]">
-              work
-            </h2>
-            <UnderlineGlow />
-          </div>
-          {VENTURES.length > 0 ? (
-            <ul className="space-y-2.5">
-              {VENTURES.map((venture) => (
-                <li key={venture.href}>
-                  <a
-                    href={venture.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group/item flex items-baseline justify-between gap-4 text-[14px] tracking-[-0.01em] text-[#D4D4CF] hover:text-white transition-colors duration-200"
-                  >
-                    <span>
-                      {venture.name}
-                      <span className="inline-block ml-1.5 text-[#52524E] group-hover/item:text-[#A8A8A2] group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 transition-all duration-200">
-                        ↗
-                      </span>
-                    </span>
-                    {venture.tag && (
-                      <span className="font-mono text-[11.5px] text-[#52524E]">
-                        {venture.tag}
-                      </span>
-                    )}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-[13.5px] leading-[1.7] text-[#8E8E8A]">
-              project in stealth
-            </p>
-          )}
-        </section>
-
         {/* Minimalist Index */}
         <nav aria-label="Personal index" className="space-y-4">
-          {SECTIONS.map(({ key, label, content }) => {
+          {SECTIONS.map(({ key, label, featured, content }) => {
             const isOpen = openSection === key;
             return (
-              <div key={key}>
+              <div key={key} className={featured ? "mb-6" : undefined}>
                 <button
                   type="button"
                   onClick={() => toggle(key)}
@@ -217,7 +214,7 @@ export default function Home() {
                 >
                   <span
                     className={`block text-[15px] tracking-[-0.01em] transition-colors duration-200 ${
-                      isOpen
+                      featured || isOpen
                         ? "text-[#F5F5F4]"
                         : "text-[#787874] group-hover:text-[#F5F5F4]"
                     }`}
